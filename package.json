@@ -18,6 +18,12 @@
       "title": "Search Captures",
       "subtitle": "Resurf",
       "description": "Search, browse, and open captures in your Resurf library",
+      "keywords": [
+        "bookmarks",
+        "find",
+        "library",
+        "read later"
+      ],
       "mode": "view"
     },
     {
@@ -25,6 +31,12 @@
       "title": "Save Link",
       "subtitle": "Resurf",
       "description": "Save a link to Resurf with a title, tags, and a comment",
+      "keywords": [
+        "bookmark",
+        "url",
+        "capture",
+        "read later"
+      ],
       "mode": "view"
     },
     {
@@ -32,6 +44,11 @@
       "title": "Save Note",
       "subtitle": "Resurf",
       "description": "Write a note and save it to Resurf",
+      "keywords": [
+        "capture",
+        "write",
+        "text"
+      ],
       "mode": "view"
     },
     {
@@ -39,6 +56,12 @@
       "title": "Quick Save",
       "subtitle": "Resurf",
       "description": "Save the given text, or else the selected text or clipboard, to Resurf. Links are saved as links, anything else as a note.",
+      "keywords": [
+        "capture",
+        "clipboard",
+        "selection",
+        "bookmark"
+      ],
       "mode": "no-view",
       "arguments": [
         {
@@ -54,6 +77,9 @@
       "title": "Open Inbox",
       "subtitle": "Resurf",
       "description": "Open the Resurf Inbox",
+      "keywords": [
+        "triage"
+      ],
       "mode": "no-view"
     },
     {
@@ -61,6 +87,9 @@
       "title": "Open Quick Search",
       "subtitle": "Resurf",
       "description": "Open Resurf's own Quick Search window",
+      "keywords": [
+        "find"
+      ],
       "mode": "no-view"
     }
   ],

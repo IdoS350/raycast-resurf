@@ -1,6 +1,6 @@
 import { Clipboard, getSelectedText, LaunchProps, showHUD } from '@raycast/api'
 import { showFailureToast } from '@raycast/utils'
-import { isWebURL, saveCapture } from './lib/resurf'
+import { isWebURL, saveCapture } from './lib/links'
 
 async function resolveText(
   argument?: string,

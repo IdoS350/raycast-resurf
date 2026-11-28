@@ -1,7 +1,8 @@
 import { Action, ActionPanel, Clipboard, Form, Icon, popToRoot, showHUD } from '@raycast/api'
 import { showFailureToast, useForm, usePromise } from '@raycast/utils'
-import { useEffect } from 'react'
-import { isWebURL, listSpaces, parseTags, saveCapture } from '../lib/resurf'
+import { listSpaces } from '../lib/captures'
+import { isWebURL, parseTags, saveCapture } from '../lib/links'
+import { Space } from '../lib/types'
 
 interface Values {
   url: string
@@ -13,13 +14,36 @@ interface Values {
   isPinned: boolean
 }
 
-export function CaptureForm({ kind }: { kind: 'link' | 'note' }) {
-  // Spaces need IDs, which only the CLI can list. If the CLI is unavailable the field is simply hidden.
-  const { data: spaces } = usePromise(() => listSpaces().catch(() => []))
+type Kind = 'link' | 'note'
 
-  const { handleSubmit, itemProps, setValue } = useForm<Values>({
+/** Loads everything the form starts with, so it renders once, complete, with nothing shifting in later. */
+async function loadInitialData(kind: Kind): Promise<{ url: string; spaces: Space[] }> {
+  const [clipboard, spaces] = await Promise.all([
+    kind === 'link' ? Clipboard.readText() : undefined,
+    // Spaces need IDs, which only the CLI can list. Without the CLI, the field is hidden.
+    listSpaces({ timeout: 2000 }).catch(() => []),
+  ])
+  return { url: clipboard && isWebURL(clipboard) ? clipboard.trim() : '', spaces }
+}
+
+export function CaptureForm({ kind }: { kind: Kind }) {
+  const { data } = usePromise(loadInitialData, [kind])
+  if (!data) return <Form isLoading />
+  return <CaptureFormFields kind={kind} initialURL={data.url} spaces={data.spaces} />
+}
+
+function CaptureFormFields({
+  kind,
+  initialURL,
+  spaces,
+}: {
+  kind: Kind
+  initialURL: string
+  spaces: Space[]
+}) {
+  const { handleSubmit, itemProps } = useForm<Values>({
     initialValues: {
-      url: '',
+      url: initialURL,
       content: '',
       title: '',
       tags: '',
@@ -54,14 +78,6 @@ export function CaptureForm({ kind }: { kind: 'link' | 'note' }) {
     },
   })
 
-  // Prefill the link from the clipboard.
-  useEffect(() => {
-    if (kind !== 'link') return
-    Clipboard.readText().then((text) => {
-      if (text && isWebURL(text)) setValue('url', text.trim())
-    })
-  }, [])
-
   return (
     <Form
       actions={
@@ -92,7 +108,7 @@ export function CaptureForm({ kind }: { kind: 'link' | 'note' }) {
         info='Comma-separated'
         {...itemProps.tags}
       />
-      {spaces && spaces.length > 0 && (
+      {spaces.length > 0 && (
         <Form.TagPicker title='Spaces' {...itemProps.spaces}>
           {spaces.map((space) => (
             <Form.TagPicker.Item key={space.id} value={space.id} title={space.name} />

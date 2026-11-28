@@ -1,6 +1,6 @@
 import { closeMainWindow } from '@raycast/api'
 import { showFailureToast } from '@raycast/utils'
-import { openResurfURL } from './lib/resurf'
+import { openResurfURL } from './lib/links'
 
 export default async function OpenInbox() {
   try {
