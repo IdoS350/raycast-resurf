@@ -1,0 +1,113 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "resurf",
+  "title": "Resurf",
+  "description": "Search your Resurf library and save links, notes, and selections to it",
+  "icon": "extension-icon.png",
+  "author": "ido_s",
+  "categories": [
+    "Productivity"
+  ],
+  "platforms": [
+    "macOS"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "search-captures",
+      "title": "Search Captures",
+      "subtitle": "Resurf",
+      "description": "Search, browse, and open captures in your Resurf library",
+      "mode": "view"
+    },
+    {
+      "name": "save-link",
+      "title": "Save Link",
+      "subtitle": "Resurf",
+      "description": "Save a link to Resurf with a title, tags, and a comment",
+      "mode": "view"
+    },
+    {
+      "name": "save-note",
+      "title": "Save Note",
+      "subtitle": "Resurf",
+      "description": "Write a note and save it to Resurf",
+      "mode": "view"
+    },
+    {
+      "name": "quick-save",
+      "title": "Quick Save",
+      "subtitle": "Resurf",
+      "description": "Save the given text, or else the selected text or clipboard, to Resurf. Links are saved as links, anything else as a note.",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "text",
+          "placeholder": "Link or text",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "open-inbox",
+      "title": "Open Inbox",
+      "subtitle": "Resurf",
+      "description": "Open the Resurf Inbox",
+      "mode": "no-view"
+    },
+    {
+      "name": "quick-search",
+      "title": "Open Quick Search",
+      "subtitle": "Resurf",
+      "description": "Open Resurf's own Quick Search window",
+      "mode": "no-view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "cliPath",
+      "title": "Resurf CLI Path",
+      "description": "Path to the resurf command-line tool. The default is the copy bundled with the app.",
+      "type": "textfield",
+      "required": false,
+      "default": "/Applications/Resurf.app/Contents/Helpers/resurf"
+    },
+    {
+      "name": "vault",
+      "title": "Library",
+      "description": "Library ID or path, if you have more than one. Leave empty to use the same library as the app.",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "openInBackground",
+      "title": "Saving",
+      "label": "Save without bringing Resurf to the front",
+      "description": "Keep Resurf in the background when saving.",
+      "type": "checkbox",
+      "required": false,
+      "default": true
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.103.7",
+    "@raycast/utils": "^1.17.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.4",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "prepublishOnly": "echo \"\\n\\nIt seems like you are trying to publish the Raycast extension to npm.\\n\\nIf you did intend to publish it to npm, remove the \\`prepublishOnly\\` script and rerun \\`npm publish\\` again.\\nIf you wanted to publish it to the Raycast Store instead, use \\`npm run publish\\` instead.\\n\\n\" && exit 1",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}
