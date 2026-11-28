@@ -4,14 +4,14 @@ Search your [Resurf](https://resurf.so) library and save to it from Raycast.
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| **Search Captures** | Search by words or meaning, filter by Inbox, Later, Pinned, or type. Open, pin, tag, comment, archive, and copy links. |
-| **Save Link** | Save a link (prefilled from the clipboard) with a title, tags, spaces, a comment, and a pin. |
-| **Save Note** | Write a Markdown note and save it. |
-| **Quick Save** | Save the typed text, or else the selected text, or else the clipboard. Links are saved as links, anything else as a note. |
-| **Open Inbox** | Open the Resurf Inbox. |
-| **Open Quick Search** | Open Resurf's Quick Search window. |
+| Command               | What it does                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Search Captures**   | Search by words or meaning, filter by Inbox, Later, Pinned, or type. Open, pin, tag, comment, archive, and copy links.    |
+| **Save Link**         | Save a link (prefilled from the clipboard) with a title, tags, spaces, a comment, and a pin.                              |
+| **Save Note**         | Write a Markdown note and save it.                                                                                        |
+| **Quick Save**        | Save the typed text, or else the selected text, or else the clipboard. Links are saved as links, anything else as a note. |
+| **Open Inbox**        | Open the Resurf Inbox.                                                                                                    |
+| **Open Quick Search** | Open Resurf's Quick Search window.                                                                                        |
 
 ## Requirements
 
