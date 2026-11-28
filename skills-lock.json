@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "raycast-extension": {
+      "source": "johnlindquist/claude",
+      "commit": "eb37d8822593ed1b797b104530ad086270fd2342",
+      "sourceType": "github",
+      "skillPath": "skills/raycast-extension/SKILL.md",
+      "computedHash": "fec78a63c7eb86dc2ab888dce834c59542b2d238260d19af13ab269876938d5d"
+    }
+  }
+}
