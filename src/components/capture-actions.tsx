@@ -10,6 +10,7 @@ export function CaptureActions({
   onToggleDetail,
   onUpdate,
   triageChange,
+  pinChange,
   onRefresh,
 }: CaptureItemProps) {
   const link = captureURL(capture.id)
@@ -39,7 +40,7 @@ export function CaptureActions({
             onUpdate(
               capture.pinned ? 'Unpin' : 'Pin',
               () => setPinned(capture.id, !capture.pinned),
-              (c) => ({ ...c, pinned: !c.pinned }),
+              pinChange(!capture.pinned),
             )
           }
         />

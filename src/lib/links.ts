@@ -42,8 +42,12 @@ export function parseTags(input: string): string[] {
   return cleanList(input.split(','))
 }
 
+interface OpenOptions {
+  background?: boolean
+}
+
 /** Opens a resurf:// link with macOS `open`, optionally leaving Resurf in the background. */
-export async function openResurfURL(url: string, options: { background?: boolean } = {}) {
+export async function openResurfURL(url: string, options: OpenOptions = {}) {
   const background = options.background ?? prefs().openInBackground
   await execFileAsync('/usr/bin/open', background ? ['-g', url] : [url])
 }

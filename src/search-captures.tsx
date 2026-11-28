@@ -1,17 +1,39 @@
 import { Icon, List } from '@raycast/api'
-import { useCachedState } from '@raycast/utils'
-import { useState } from 'react'
+import { useCachedPromise, useCachedState } from '@raycast/utils'
+import { useEffect, useState } from 'react'
 import { CaptureItem } from './components/capture-item'
 import { ErrorView } from './components/error-view'
 import { useCaptures } from './hooks/use-captures'
 import { FILTER_TYPES, TYPE_ICONS, typeLabel } from './lib/capture-types'
+import { listSpaces } from './lib/captures'
+import { Space } from './lib/types'
+
+/** Spaces for the filter; if they can't be listed, the section is just left out. */
+const loadSpaces = (): Promise<Space[]> => listSpaces().catch(() => [])
 
 export default function SearchCaptures() {
   const [searchText, setSearchText] = useState('')
   const [filter, setFilter] = useCachedState('filter', 'all')
   const [showDetail, setShowDetail] = useCachedState('show-detail', false)
-  const { captures, isLoading, error, revalidate, pagination, updateCapture, triageChange } =
-    useCaptures(searchText, filter)
+
+  const { data: spaces, isLoading: spacesLoading } = useCachedPromise(loadSpaces, [])
+
+  // A remembered Space filter whose Space is gone falls back to everything.
+  useEffect(() => {
+    if (spacesLoading || !filter.startsWith('space:')) return
+    if (!spaces?.some((s) => `space:${s.id}` === filter)) setFilter('all')
+  }, [spaces, spacesLoading, filter])
+
+  const {
+    captures,
+    isLoading,
+    error,
+    revalidate,
+    pagination,
+    updateCapture,
+    triageChange,
+    pinChange,
+  } = useCaptures(searchText, filter)
 
   return (
     <List
@@ -37,6 +59,18 @@ export default function SearchCaptures() {
               />
             ))}
           </List.Dropdown.Section>
+          {spaces && spaces.length > 0 && (
+            <List.Dropdown.Section title='Space'>
+              {spaces.map((space) => (
+                <List.Dropdown.Item
+                  key={space.id}
+                  title={space.name}
+                  value={`space:${space.id}`}
+                  icon={Icon.Folder}
+                />
+              ))}
+            </List.Dropdown.Section>
+          )}
         </List.Dropdown>
       }
     >
@@ -61,6 +95,7 @@ export default function SearchCaptures() {
               onToggleDetail={() => setShowDetail((v) => !v)}
               onUpdate={(...args) => updateCapture(capture.id, ...args)}
               triageChange={triageChange}
+              pinChange={pinChange}
               onRefresh={revalidate}
             />
           ))}

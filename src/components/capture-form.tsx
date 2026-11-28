@@ -16,31 +16,38 @@ interface Values {
 
 type Kind = 'link' | 'note'
 
+interface InitialData {
+  url: string
+  spaces: Space[]
+}
+
+interface CaptureFormProps {
+  kind: Kind
+}
+
+interface CaptureFormFieldsProps {
+  kind: Kind
+  initialURL: string
+  spaces: Space[]
+}
+
 /** Loads everything the form starts with, so it renders once, complete, with nothing shifting in later. */
-async function loadInitialData(kind: Kind): Promise<{ url: string; spaces: Space[] }> {
+async function loadInitialData(kind: Kind): Promise<InitialData> {
   const [clipboard, spaces] = await Promise.all([
     kind === 'link' ? Clipboard.readText() : undefined,
-    // Spaces need IDs. If neither Resurf's snapshot nor the CLI has them, the field is hidden.
+    // Spaces need IDs. If the CLI can't list them, the field is hidden.
     listSpaces({ timeout: 2000 }).catch(() => []),
   ])
   return { url: clipboard && isWebURL(clipboard) ? clipboard.trim() : '', spaces }
 }
 
-export function CaptureForm({ kind }: { kind: Kind }) {
+export function CaptureForm({ kind }: CaptureFormProps) {
   const { data } = usePromise(loadInitialData, [kind])
   if (!data) return <Form isLoading />
   return <CaptureFormFields kind={kind} initialURL={data.url} spaces={data.spaces} />
 }
 
-function CaptureFormFields({
-  kind,
-  initialURL,
-  spaces,
-}: {
-  kind: Kind
-  initialURL: string
-  spaces: Space[]
-}) {
+function CaptureFormFields({ kind, initialURL, spaces }: CaptureFormFieldsProps) {
   const { handleSubmit, itemProps } = useForm<Values>({
     initialValues: {
       url: initialURL,

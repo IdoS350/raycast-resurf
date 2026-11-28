@@ -1,11 +1,16 @@
 // Parses the resurf CLI's JSON (schema `resurf.cli/v1`).
-import { Capture, Space } from './types'
+import { Capture, isTriageStatus, Space } from './types'
 
 type Raw = Record<string, unknown>
 
 const obj = (v: unknown): Raw | undefined =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : undefined
+
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v : undefined)
+
+const num = (v: unknown): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) ? v : undefined
+
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => Boolean(str(x))) : []
 
@@ -15,8 +20,7 @@ function date(v: unknown): Date | undefined {
   return isNaN(d.getTime()) ? undefined : d
 }
 
-/** The `items` array of a `find` result. */
-export function findItems(data: unknown): Raw[] {
+export function itemsFromFindResult(data: unknown): Raw[] {
   const items = obj(data)?.items
   return Array.isArray(items) ? items.filter((x): x is Raw => Boolean(obj(x))) : []
 }
@@ -45,7 +49,7 @@ export function toCapture(item: Raw): Capture | undefined {
       ? item.spaces.map((s) => str(obj(s)?.name)).filter((s): s is string => Boolean(s))
       : [],
     pinned: capture.pinned === true,
-    triage: str(capture.triage),
+    triage: isTriageStatus(capture.triage) ? capture.triage : undefined,
     createdAt: date(capture.createdAt),
     updatedAt: date(capture.updatedAt),
   }
@@ -55,11 +59,21 @@ export function toSpace(raw: unknown): Space | undefined {
   const o = obj(raw)
   const id = str(o?.id)
   const name = str(o?.name)
-  return id && name ? { id, name } : undefined
+
+  if (!id || !name) return undefined
+
+  return {
+    id,
+    name,
+    color: str(o?.color),
+    icon: str(o?.icon),
+    sortOrder: num(o?.sortOrder),
+    createdAt: date(o?.createdAt),
+    updatedAt: date(o?.updatedAt),
+  }
 }
 
-/** The `spaces` array of a `space list` result. */
-export function spaceList(data: unknown): Space[] {
+export function spacesFromListResult(data: unknown): Space[] {
   const list = Array.isArray(data) ? data : obj(data)?.spaces
   return Array.isArray(list) ? list.map(toSpace).filter((s): s is Space => Boolean(s)) : []
 }

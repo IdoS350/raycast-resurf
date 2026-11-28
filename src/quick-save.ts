@@ -2,16 +2,23 @@ import { Clipboard, getSelectedText, LaunchProps, showHUD } from '@raycast/api'
 import { showFailureToast } from '@raycast/utils'
 import { isWebURL, saveCapture } from './lib/links'
 
-async function resolveText(
-  argument?: string,
-): Promise<{ text: string; source: string } | undefined> {
-  if (argument?.trim()) return { text: argument.trim(), source: '' }
+interface ResolvedText {
+  text: string
+  source: 'selection' | 'clipboard' | null
+}
+
+async function readSelectedText(): Promise<string | undefined> {
   try {
-    const selected = (await getSelectedText()).trim()
-    if (selected) return { text: selected, source: 'selection' }
+    return (await getSelectedText()).trim() || undefined
   } catch {
-    // No selection, or the frontmost app doesn't expose one.
+    return undefined
   }
+}
+
+async function resolveText(argument?: string): Promise<ResolvedText | undefined> {
+  if (argument?.trim()) return { text: argument.trim(), source: null }
+  const selected = await readSelectedText()
+  if (selected) return { text: selected, source: 'selection' }
   const clipboard = (await Clipboard.readText())?.trim()
   if (clipboard) return { text: clipboard, source: 'clipboard' }
 }

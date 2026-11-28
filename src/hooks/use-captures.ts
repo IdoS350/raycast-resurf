@@ -2,7 +2,7 @@ import { showToast, Toast } from '@raycast/api'
 import { showFailureToast, useCachedPromise } from '@raycast/utils'
 import { useRef } from 'react'
 import { findCaptures } from '../lib/captures'
-import { Capture, FindOptions } from '../lib/types'
+import { Capture, FindOptions, TriageStatus } from '../lib/types'
 
 /** Updates a capture in the list; return null to drop it from the list. */
 export type CaptureChange = (capture: Capture) => Capture | null
@@ -13,24 +13,34 @@ export type UpdateCapture = (
   change?: CaptureChange,
 ) => Promise<void>
 
+interface PageRequest {
+  cursor?: string
+}
+
 function filterToOptions(filter: string): Omit<FindOptions, 'query'> {
   if (filter === 'inbox' || filter === 'later') return { triage: filter }
   if (filter === 'pinned') return { pinned: true }
-  if (filter.startsWith('type:')) return { type: filter.slice(5) }
+  if (filter.startsWith('type:')) return { type: filter.slice('type:'.length) }
+  if (filter.startsWith('space:')) return { space: filter.slice('space:'.length) }
   return {}
 }
 
 export function useCaptures(searchText: string, filter: string) {
   const abortable = useRef<AbortController>(null)
+
   const { data, isLoading, error, revalidate, mutate, pagination } = useCachedPromise(
     (query: string, filter: string) =>
-      async ({ cursor }: { cursor?: string }) => {
+      async ({ cursor }: PageRequest) => {
         const page = await findCaptures(
           { query, ...filterToOptions(filter) },
           cursor,
           abortable.current?.signal,
         )
-        return { data: page.captures, hasMore: page.hasMore, cursor: page.cursor }
+        return {
+          data: page.captures,
+          hasMore: page.hasMore,
+          cursor: page.cursor,
+        }
       },
     [searchText, filter],
     {
@@ -41,10 +51,7 @@ export function useCaptures(searchText: string, filter: string) {
     },
   )
 
-  /**
-   * Runs a CLI change. `change` updates the capture in the list right away; the list then
-   * refreshes, and rolls back if the change failed.
-   */
+  /** `change` is applied right away, then revalidated, and rolled back if `action` fails. */
   async function updateCapture(
     id: string,
     ...[title, action, change]: Parameters<UpdateCapture>
@@ -66,9 +73,15 @@ export function useCaptures(searchText: string, filter: string) {
 
   // Leaving a triage filter's state removes the capture from that filtered list.
   const triageChange =
-    (triage: string): CaptureChange =>
+    (triage: TriageStatus): CaptureChange =>
     (c) =>
       (filter === 'inbox' || filter === 'later') && triage !== filter ? null : { ...c, triage }
+
+  // Unpinning removes the capture from the Pinned list.
+  const pinChange =
+    (pinned: boolean): CaptureChange =>
+    (c) =>
+      filter === 'pinned' && !pinned ? null : { ...c, pinned }
 
   return {
     captures: data ?? [],
@@ -78,5 +91,6 @@ export function useCaptures(searchText: string, filter: string) {
     pagination,
     updateCapture,
     triageChange,
+    pinChange,
   }
 }

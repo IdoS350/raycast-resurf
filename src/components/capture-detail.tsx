@@ -1,8 +1,12 @@
 import { Icon, List } from '@raycast/api'
-import { TYPE_ICONS, typeLabel } from '../lib/capture-types'
+import { typeIcon, typeLabel } from '../lib/capture-types'
 import { Capture } from '../lib/types'
 
-export function CaptureDetail({ capture }: { capture: Capture }) {
+interface CaptureDetailProps {
+  capture: Capture
+}
+
+export function CaptureDetail({ capture }: CaptureDetailProps) {
   const markdown = [`## ${capture.title}`, capture.snippet ?? ''].filter(Boolean).join('\n\n')
 
   return (
@@ -13,7 +17,7 @@ export function CaptureDetail({ capture }: { capture: Capture }) {
           <List.Item.Detail.Metadata.Label
             title='Type'
             text={typeLabel(capture.type)}
-            icon={TYPE_ICONS[capture.type]}
+            icon={typeIcon(capture.type)}
           />
           {capture.url && (
             <List.Item.Detail.Metadata.Link

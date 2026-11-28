@@ -1,6 +1,6 @@
 import { Icon } from '@raycast/api'
 
-export const TYPE_ICONS: Record<string, Icon> = {
+export const TYPE_ICONS: Record<CaptureType, Icon> = {
   note: Icon.Document,
   quote: Icon.QuoteBlock,
   color: Icon.Swatch,
@@ -16,7 +16,6 @@ export const TYPE_ICONS: Record<string, Icon> = {
   social: Icon.Bubble,
 }
 
-/** Capture types offered in the search filter. */
 export const FILTER_TYPES = [
   'note',
   'quote',
@@ -30,9 +29,18 @@ export const FILTER_TYPES = [
   'file',
   'product',
   'color',
-]
+] as const
 
-const TYPE_LABELS: Record<string, string> = { voiceNote: 'Voice Note', pdf: 'PDF' }
+export type FilterType = (typeof FILTER_TYPES)[number]
+
+export type CaptureType = FilterType | 'social'
+
+const TYPE_LABELS: Partial<Record<CaptureType, string>> = { voiceNote: 'Voice Note', pdf: 'PDF' }
+
+const lookup = <T>(map: Partial<Record<CaptureType, T>>, type: string): T | undefined =>
+  Object.hasOwn(map, type) ? map[type as CaptureType] : undefined
+
+export const typeIcon = (type: string) => lookup(TYPE_ICONS, type)
 
 export const typeLabel = (type: string) =>
-  TYPE_LABELS[type] ?? type.charAt(0).toUpperCase() + type.slice(1)
+  lookup(TYPE_LABELS, type) ?? type.charAt(0).toUpperCase() + type.slice(1)
