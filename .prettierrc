@@ -1,4 +1,6 @@
 {
-  "printWidth": 120,
-  "singleQuote": false
+  "printWidth": 100,
+  "singleQuote": true,
+  "jsxSingleQuote": true,
+  "semi": false
 }
