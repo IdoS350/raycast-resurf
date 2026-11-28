@@ -11,8 +11,6 @@ export interface Capture {
   triage?: string
   createdAt?: Date
   updatedAt?: Date
-  filePath?: string
-  thumbnail?: string
 }
 
 export interface Space {

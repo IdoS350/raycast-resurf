@@ -20,7 +20,7 @@ type Kind = 'link' | 'note'
 async function loadInitialData(kind: Kind): Promise<{ url: string; spaces: Space[] }> {
   const [clipboard, spaces] = await Promise.all([
     kind === 'link' ? Clipboard.readText() : undefined,
-    // Spaces need IDs, which only the CLI can list. Without the CLI, the field is hidden.
+    // Spaces need IDs. If neither Resurf's snapshot nor the CLI has them, the field is hidden.
     listSpaces({ timeout: 2000 }).catch(() => []),
   ])
   return { url: clipboard && isWebURL(clipboard) ? clipboard.trim() : '', spaces }

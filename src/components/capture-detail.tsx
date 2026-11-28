@@ -3,14 +3,7 @@ import { TYPE_ICONS, typeLabel } from '../lib/capture-types'
 import { Capture } from '../lib/types'
 
 export function CaptureDetail({ capture }: { capture: Capture }) {
-  const image = capture.thumbnail ?? (capture.type === 'image' ? capture.filePath : undefined)
-  const markdown = [
-    `## ${capture.title}`,
-    image ? `![](${encodeURI(image.startsWith('/') ? `file://${image}` : image)})` : '',
-    capture.snippet ?? '',
-  ]
-    .filter(Boolean)
-    .join('\n\n')
+  const markdown = [`## ${capture.title}`, capture.snippet ?? ''].filter(Boolean).join('\n\n')
 
   return (
     <List.Item.Detail

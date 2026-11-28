@@ -10,14 +10,13 @@ export default function SearchCaptures() {
   const [searchText, setSearchText] = useState('')
   const [filter, setFilter] = useCachedState('filter', 'all')
   const [showDetail, setShowDetail] = useCachedState('show-detail', false)
-  const { captures, isLoading, error, revalidate, updateCapture, triageChange } = useCaptures(
-    searchText,
-    filter,
-  )
+  const { captures, isLoading, error, revalidate, pagination, updateCapture, triageChange } =
+    useCaptures(searchText, filter)
 
   return (
     <List
       isLoading={isLoading}
+      pagination={pagination}
       onSearchTextChange={setSearchText}
       throttle
       searchBarPlaceholder='Search Resurf by words or meaning…'

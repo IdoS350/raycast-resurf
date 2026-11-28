@@ -1,26 +1,59 @@
-import { runCLI, RunOptions } from './cli'
-import { findList, toCapture, toSpace } from './parse'
+import { runCLI, runCLIResult, RunOptions } from './cli'
+import { findItems, spaceList, toCapture } from './parse'
+import { prefs } from './preferences'
+import { readVaultSnapshot } from './snapshot'
 import { Capture, FindOptions, Space } from './types'
 
-export async function findCaptures(options: FindOptions, signal?: AbortSignal): Promise<Capture[]> {
+export interface CapturePage {
+  captures: Capture[]
+  hasMore: boolean
+  cursor?: string
+}
+
+/**
+ * Finds one page of captures. The CLI may return fewer than `limit` to keep pages small; pass the
+ * returned `cursor` to get the next page.
+ */
+export async function findCaptures(
+  options: FindOptions,
+  cursor?: string,
+  signal?: AbortSignal,
+): Promise<CapturePage> {
   const args = ['find']
   if (options.query?.trim()) args.push(options.query.trim())
   if (options.type) args.push('--type', options.type)
   if (options.triage) args.push('--triage', options.triage)
   if (options.pinned) args.push('--pinned')
-  args.push('--limit', String(options.limit ?? 50), '--compact')
+  // Not --compact: the full output adds the description and AI summary used as the snippet.
+  args.push('--limit', String(options.limit ?? 50))
+  if (cursor) args.push('--cursor', cursor)
 
-  const data = await runCLI(args, { signal })
-  return findList(data, ['captures', 'results', 'items', 'hits'])
-    .map(toCapture)
-    .filter((c): c is Capture => Boolean(c))
+  const { data, page } = await runCLIResult(args, { signal })
+  return {
+    captures: findItems(data)
+      .map(toCapture)
+      .filter((c): c is Capture => Boolean(c)),
+    hasMore: Boolean(page?.hasMore && page.nextCursor),
+    cursor: page?.nextCursor,
+  }
 }
 
+/**
+ * Lists Spaces, recently used first. Reads Resurf's snapshot, which needs no permissions; falls
+ * back to the CLI when it's missing or a different library is chosen in the preferences.
+ */
 export async function listSpaces(options: RunOptions = {}): Promise<Space[]> {
-  const data = await runCLI(['space', 'list'], options)
-  return findList(data, ['spaces', 'items'])
-    .map(toSpace)
-    .filter((s): s is Space => Boolean(s))
+  if (!prefs().vault?.trim()) {
+    const snapshot = await readVaultSnapshot().catch(() => undefined)
+    if (snapshot?.spaces.length) {
+      const recent = (s: Space) => {
+        const i = snapshot.recentSpaceIds.indexOf(s.id)
+        return i === -1 ? Infinity : i
+      }
+      return [...snapshot.spaces].sort((a, b) => recent(a) - recent(b))
+    }
+  }
+  return spaceList(await runCLI(['space', 'list'], options))
 }
 
 export async function setPinned(id: string, pinned: boolean) {

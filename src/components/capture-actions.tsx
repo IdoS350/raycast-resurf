@@ -23,7 +23,6 @@ export function CaptureActions({
           onAction={() => openResurfURL(link, { background: false })}
         />
         {capture.url && <Action.OpenInBrowser url={capture.url} />}
-        {capture.filePath && <Action.Open title='Open File' target={capture.filePath} />}
         <Action
           title={showDetail ? 'Hide Details' : 'Show Details'}
           icon={Icon.Sidebar}

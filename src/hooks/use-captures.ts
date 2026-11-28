@@ -22,9 +22,16 @@ function filterToOptions(filter: string): Omit<FindOptions, 'query'> {
 
 export function useCaptures(searchText: string, filter: string) {
   const abortable = useRef<AbortController>(null)
-  const { data, isLoading, error, revalidate, mutate } = useCachedPromise(
+  const { data, isLoading, error, revalidate, mutate, pagination } = useCachedPromise(
     (query: string, filter: string) =>
-      findCaptures({ query, ...filterToOptions(filter) }, abortable.current?.signal),
+      async ({ cursor }: { cursor?: string }) => {
+        const page = await findCaptures(
+          { query, ...filterToOptions(filter) },
+          cursor,
+          abortable.current?.signal,
+        )
+        return { data: page.captures, hasMore: page.hasMore, cursor: page.cursor }
+      },
     [searchText, filter],
     {
       keepPreviousData: true,
@@ -63,5 +70,13 @@ export function useCaptures(searchText: string, filter: string) {
     (c) =>
       (filter === 'inbox' || filter === 'later') && triage !== filter ? null : { ...c, triage }
 
-  return { captures: data ?? [], isLoading, error, revalidate, updateCapture, triageChange }
+  return {
+    captures: data ?? [],
+    isLoading,
+    error,
+    revalidate,
+    pagination,
+    updateCapture,
+    triageChange,
+  }
 }
