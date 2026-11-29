@@ -4,7 +4,6 @@ import { isLibraryBlocked, ResurfCLIError } from '../lib/cli'
 const FULL_DISK_ACCESS_SETTINGS =
   'x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles'
 
-/** The action that fixes the error, shown first. */
 type Fix = 'searchInResurf' | 'openResurf' | 'preferences' | 'retry'
 
 interface ErrorInfo {
@@ -19,7 +18,6 @@ interface ErrorViewProps {
   onRetry: () => void
 }
 
-/** The CLI's own hints, plus a nudge to retry when it says that may help. */
 function cliHints(error: Error): string[] {
   if (!(error instanceof ResurfCLIError)) return []
   return [...error.suggestions, ...(error.retryable ? ['Try again in a moment.'] : [])]
@@ -80,7 +78,12 @@ function describe(error: Error): ErrorInfo {
         fix: 'preferences',
       }
     default:
-      return { icon: Icon.Warning, title: error.message, description: join(...hints), fix: 'retry' }
+      return {
+        icon: Icon.Warning,
+        title: error.message,
+        description: join(...hints),
+        fix: 'retry',
+      }
   }
 }
 
@@ -118,7 +121,6 @@ export function ErrorView({ error, onRetry }: ErrorViewProps) {
       ),
   }
 
-  // The fix first, then the rest in a stable order. "Search in Resurf" only helps when blocked.
   const order: Fix[] = ['retry', 'openResurf', 'preferences']
   const shown = [fix, ...order.filter((f) => f !== fix)]
 

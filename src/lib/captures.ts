@@ -1,5 +1,5 @@
 import { runCLI, runCLIResult, RunOptions } from './cli'
-import { itemsFromFindResult, spacesFromListResult, toCapture } from './parse'
+import { itemsFromFindResult, noteFromGetResult, spacesFromListResult, toCapture } from './parse'
 import { Capture, FindOptions, Space, TriageStatus } from './types'
 
 export interface CapturePage {
@@ -31,6 +31,10 @@ export async function findCaptures(
     hasMore: Boolean(page?.hasMore && page.nextCursor),
     cursor: page?.nextCursor,
   }
+}
+
+export async function getNoteBody(id: string): Promise<string> {
+  return noteFromGetResult(await runCLI(['capture', 'get', id, '--include', 'content'])) ?? ''
 }
 
 export async function listSpaces(options: RunOptions = {}): Promise<Space[]> {

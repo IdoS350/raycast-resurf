@@ -7,12 +7,7 @@ const execFileAsync = promisify(execFile)
 
 const DEFAULT_CLI_PATH = '/Applications/Resurf.app/Contents/Helpers/resurf'
 
-/**
- * Error codes the CLI returns when it can't read Resurf's library. When the error isn't retryable,
- * that's usually macOS blocking Raycast from Resurf's sandbox container: the CLI runs as Raycast's
- * child, so it only gets in when Raycast has Full Disk Access. A retryable one means the library is
- * busy, and trying again is the fix.
- */
+// When not retryable, these usually mean Raycast lacks the Full Disk Access the CLI inherits.
 const BLOCKED_CODES = new Set(['vault_unavailable', 'vault_invalid'])
 
 export const isLibraryBlocked = (error: unknown) =>
@@ -71,7 +66,6 @@ export interface RunOptions {
   timeout?: number
 }
 
-/** What `execFile` rejects with: the child's output rides along on the error. */
 interface ExecError {
   stdout?: string
 }
@@ -100,7 +94,6 @@ function parseEnvelope<T>(stdout: string): CLIResult<T> {
     throw new ResurfCLIError("Couldn't read the Resurf CLI output")
   }
   if (!envelope.ok) {
-    // The JSON isn't validated, so don't trust the error to be there.
     const e: CLIError = envelope.error ?? {}
     throw new ResurfCLIError(
       e.message ?? 'Resurf CLI failed',

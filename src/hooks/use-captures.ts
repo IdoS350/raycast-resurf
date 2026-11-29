@@ -16,8 +16,9 @@ interface PageRequest {
   cursor?: string
 }
 
-interface Override {
-  capture: Capture | null
+// `change` is replayed on every render, so it must be idempotent.
+interface Edit {
+  change: CaptureChange
   settledAt?: number
 }
 
@@ -34,11 +35,14 @@ function filterToOptions(filter: string): Omit<FindOptions, 'query'> {
   return {}
 }
 
+const leaveErrorsToEmptyView = () => {}
+
 export function useCaptures(searchText: string, filter: string) {
   const abortable = useRef<AbortController>(null)
-  const [overrides, setOverrides] = useState<ReadonlyMap<string, Override>>(new Map())
   const clock = useRef(0)
   const firstPageStartedAt = useRef(0)
+
+  const [edits, setEdits] = useState<ReadonlyMap<string, readonly Edit[]>>(new Map())
 
   const { data, isLoading, error, revalidate, pagination } = useCachedPromise(
     (query: string, filter: string) =>
@@ -64,21 +68,27 @@ export function useCaptures(searchText: string, filter: string) {
         // Later pages append to the earlier, older data, so only a first page can clear changes.
         if (page?.page !== 0) return
         const startedAt = firstPageStartedAt.current
-        setOverrides((prev) => {
-          const kept = [...prev].filter(
-            ([, o]) => o.settledAt === undefined || o.settledAt > startedAt,
-          )
-          return kept.length === prev.size ? prev : new Map(kept)
+        setEdits((prev) => {
+          const next = new Map<string, readonly Edit[]>()
+          let dropped = false
+          for (const [id, list] of prev) {
+            const kept = list.filter((e) => e.settledAt === undefined || e.settledAt > startedAt)
+            if (kept.length < list.length) dropped = true
+            if (kept.length > 0) next.set(id, kept)
+          }
+          return dropped ? next : prev
         })
       },
-      // Errors are shown in the list's empty view, with suggestions and actions; no toast.
-      onError: () => {},
+      onError: leaveErrorsToEmptyView,
     },
   )
 
   const captures = (data ?? []).flatMap((c) => {
-    const override = overrides.get(c.id)
-    return override ? (override.capture ?? []) : [c]
+    const shown = (edits.get(c.id) ?? []).reduce<Capture | null>(
+      (capture, edit) => capture && edit.change(capture),
+      c,
+    )
+    return shown ?? []
   })
 
   // Changes are kept locally, not via `mutate`: with paging, `useCachedPromise` only applies
@@ -89,27 +99,28 @@ export function useCaptures(searchText: string, filter: string) {
     action: () => Promise<unknown>,
     change?: CaptureChange,
   ): Promise<void> {
-    const current = captures.find((c) => c.id === id)
-    const mine: Override | undefined = change && current ? { capture: change(current) } : undefined
-    const before = overrides.get(id)
-    if (mine) setOverrides((prev) => new Map(prev).set(id, mine))
+    const mine: Edit | undefined = change && { change }
 
-    const replaceMine = (next?: Override) =>
-      setOverrides((prev) => {
-        if (prev.get(id) !== mine) return prev
+    const replaceMine = (next?: Edit) =>
+      setEdits((prev) => {
+        const list = (prev.get(id) ?? []).flatMap((e) => (e === mine ? (next ?? []) : [e]))
         const map = new Map(prev)
-        if (next) map.set(id, next)
+        if (list.length > 0) map.set(id, list)
         else map.delete(id)
         return map
       })
+
+    if (mine) setEdits((prev) => new Map(prev).set(id, [...(prev.get(id) ?? []), mine]))
 
     const toast = showToast({ style: Toast.Style.Animated, title: `${title}…` })
     try {
       await action()
       if (mine) replaceMine({ ...mine, settledAt: ++clock.current })
-      Object.assign(await toast, { style: Toast.Style.Success, title })
+      const shownToast = await toast
+      shownToast.style = Toast.Style.Success
+      shownToast.title = title
     } catch (error) {
-      if (mine) replaceMine(before)
+      if (mine) replaceMine()
       await toast
       await showFailureToast(error, { title: `Couldn't ${title.toLowerCase()}` })
     }

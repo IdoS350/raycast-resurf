@@ -1,4 +1,3 @@
-// Parses the resurf CLI's JSON (schema `resurf.cli/v1`).
 import { Capture, isTriageStatus, Space } from './types'
 
 type Raw = Record<string, unknown>
@@ -25,7 +24,11 @@ export function itemsFromFindResult(data: unknown): Raw[] {
   return Array.isArray(items) ? items.filter((x): x is Raw => Boolean(obj(x))) : []
 }
 
-/** Parses one `find` item: `{ capture, rank, spaces: [{ id, name }] }`. */
+export function noteFromGetResult(data: unknown): string | undefined {
+  const [item] = itemsFromFindResult(data)
+  return str(obj(obj(item?.capture)?.content)?.note)
+}
+
 export function toCapture(item: Raw): Capture | undefined {
   const capture = obj(item.capture)
   const id = str(capture?.id)

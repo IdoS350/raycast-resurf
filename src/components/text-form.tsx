@@ -14,7 +14,6 @@ interface TextFormValues {
   text: string
 }
 
-/** A one-field form for adding text (tags, a comment) to a capture. */
 export function TextForm(props: TextFormProps) {
   const { pop } = useNavigation()
   const [error, setError] = useState<string>()

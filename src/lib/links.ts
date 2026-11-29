@@ -14,7 +14,6 @@ export interface NewCapture {
   isPinned?: boolean
 }
 
-/** Builds a `resurf://new` link. See https://resurf.so/guides/share-menu */
 export function buildNewCaptureURL(capture: NewCapture): string {
   const params = new URLSearchParams()
   const add = (key: string, value?: string) => {
@@ -46,7 +45,6 @@ interface OpenOptions {
   background?: boolean
 }
 
-/** Opens a resurf:// link with macOS `open`, optionally leaving Resurf in the background. */
 export async function openResurfURL(url: string, options: OpenOptions = {}) {
   const background = options.background ?? prefs().openInBackground
   await execFileAsync('/usr/bin/open', background ? ['-g', url] : [url])

@@ -1,16 +1,29 @@
 import { Icon, List } from '@raycast/api'
+import { useCachedPromise } from '@raycast/utils'
 import { typeIcon, typeLabel } from '../lib/capture-types'
+import { getNoteBody } from '../lib/captures'
+import { escapeMarkdown, unembedImages } from '../lib/markdown'
 import { Capture } from '../lib/types'
 
 interface CaptureDetailProps {
   capture: Capture
+  isVisible: boolean
 }
 
-export function CaptureDetail({ capture }: CaptureDetailProps) {
-  const markdown = [`## ${capture.title}`, capture.snippet ?? ''].filter(Boolean).join('\n\n')
+export function CaptureDetail({ capture, isVisible }: CaptureDetailProps) {
+  const { data: note, isLoading } = useCachedPromise(
+    // The timestamp is only a cache key, so an edited note is fetched again.
+    (...[id]: [string, number?]) => getNoteBody(id),
+    [capture.id, capture.updatedAt?.getTime()],
+    { execute: isVisible && capture.type === 'note' },
+  )
+  const title = escapeMarkdown(capture.title.replace(/\s+/g, ' '))
+  const body = note ? unembedImages(note) : escapeMarkdown(capture.snippet ?? '')
+  const markdown = [`## ${title}`, body].filter(Boolean).join('\n\n')
 
   return (
     <List.Item.Detail
+      isLoading={isVisible && capture.type === 'note' && isLoading}
       markdown={markdown}
       metadata={
         <List.Item.Detail.Metadata>

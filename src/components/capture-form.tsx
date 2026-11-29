@@ -31,11 +31,9 @@ interface CaptureFormFieldsProps {
   spaces: Space[]
 }
 
-/** Loads everything the form starts with, so it renders once, complete, with nothing shifting in later. */
 async function loadInitialData(kind: Kind): Promise<InitialData> {
   const [clipboard, spaces] = await Promise.all([
     kind === 'link' ? Clipboard.readText() : undefined,
-    // Spaces need IDs. If the CLI can't list them, the field is hidden.
     listSpaces({ timeout: 2000 }).catch(() => []),
   ])
   return { url: clipboard && isWebURL(clipboard) ? clipboard.trim() : '', spaces }

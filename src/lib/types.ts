@@ -23,11 +23,8 @@ export interface Capture {
 export interface Space {
   id: string
   name: string
-  /** Resurf's own color name, e.g. `color18`. */
   color?: string
-  /** Resurf's own icon name, e.g. `IconPageText`. */
   icon?: string
-  /** Position in Resurf's sidebar, lowest first. */
   sortOrder?: number
   createdAt?: Date
   updatedAt?: Date
@@ -36,9 +33,7 @@ export interface Space {
 export interface FindOptions {
   query?: string
   type?: string
-  /** `find` filters by the active states only. */
   triage?: Exclude<TriageStatus, 'archived'>
-  /** A Space ID. */
   space?: string
   pinned?: boolean
   limit?: number

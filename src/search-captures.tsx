@@ -8,17 +8,16 @@ import { FILTER_TYPES, TYPE_ICONS, typeLabel } from './lib/capture-types'
 import { listSpaces } from './lib/captures'
 import { Space } from './lib/types'
 
-/** Spaces for the filter; if they can't be listed, the section is just left out. */
 const loadSpaces = (): Promise<Space[]> => listSpaces().catch(() => [])
 
 export default function SearchCaptures() {
   const [searchText, setSearchText] = useState('')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [filter, setFilter] = useCachedState('filter', 'all')
   const [showDetail, setShowDetail] = useCachedState('show-detail', false)
 
   const { data: spaces, isLoading: spacesLoading } = useCachedPromise(loadSpaces, [])
 
-  // A remembered Space filter whose Space is gone falls back to everything.
   useEffect(() => {
     if (spacesLoading || !filter.startsWith('space:')) return
     if (!spaces?.some((s) => `space:${s.id}` === filter)) setFilter('all')
@@ -40,6 +39,7 @@ export default function SearchCaptures() {
       isLoading={isLoading}
       pagination={pagination}
       onSearchTextChange={setSearchText}
+      onSelectionChange={setSelectedId}
       throttle
       searchBarPlaceholder='Search Resurf by words or meaning…'
       isShowingDetail={showDetail && captures.length > 0}
@@ -92,6 +92,7 @@ export default function SearchCaptures() {
               key={capture.id}
               capture={capture}
               showDetail={showDetail}
+              isSelected={capture.id === selectedId}
               onToggleDetail={() => setShowDetail((v) => !v)}
               onUpdate={(...args) => updateCapture(capture.id, ...args)}
               triageChange={triageChange}
