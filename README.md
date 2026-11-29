@@ -2,6 +2,8 @@
 
 Search your [Resurf](https://resurf.so) library and save to it from Raycast.
 
+Unofficial extension, not affiliated with Resurf.
+
 ## Commands
 
 | Command               | What it does                                                                                                              |
