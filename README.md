@@ -19,12 +19,12 @@ Unofficial extension, not affiliated with Resurf.
 
 - [Resurf](https://resurf.so) for Mac.
 - Saving uses `resurf://new` links and works with just the app.
-- Picking Spaces when saving reads a summary Resurf keeps for its share extension, so it works with just the app too.
 - Searching and organizing use the `resurf` command-line tool bundled with the app at `/Applications/Resurf.app/Contents/Helpers/resurf`. You don't need to install it on your PATH.
+- Picking Spaces when saving uses the command-line tool too. Without it, you can still save, just without choosing Spaces.
 
 ## Permissions
 
-Resurf keeps its library inside its macOS sandbox, and macOS only lets other apps read it with permission. To search and organize from Raycast, turn on Raycast in **System Settings → Privacy & Security → Full Disk Access**, then reopen Raycast. Without it, Search Captures explains the block and offers to search in Resurf instead. Saving doesn't need any permission.
+Resurf keeps its library inside its macOS sandbox, and macOS only lets other apps read it with permission. To search, organize, and pick Spaces when saving from Raycast, turn on Raycast in **System Settings → Privacy & Security → Full Disk Access**, then reopen Raycast. Without it, Search Captures explains the block and offers to search in Resurf instead. Saving itself doesn't need any permission.
 
 ## Preferences
 
