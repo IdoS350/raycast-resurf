@@ -28,7 +28,7 @@ Resurf keeps its library inside its macOS sandbox, and macOS only lets other app
 
 ## Preferences
 
-- **Resurf CLI Path**: change this if Resurf isn't in `/Applications`.
+- **Resurf CLI Path**: change this if Resurf isn't in `/Applications`. Leave it empty to go back to the default, `/Applications/Resurf.app/Contents/Helpers/resurf`.
 - **Library**: a library ID or path, if you have more than one (see `resurf vault list`).
 - **Saving**: keep Resurf in the background when saving.
 

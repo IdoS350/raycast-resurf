@@ -97,10 +97,11 @@
     {
       "name": "cliPath",
       "title": "Resurf CLI Path",
-      "description": "Path to the resurf command-line tool. The default is the copy bundled with the app.",
+      "description": "Path to the resurf command-line tool. Leave empty to use the copy bundled with the app.",
       "type": "textfield",
       "required": false,
-      "default": "/Applications/Resurf.app/Contents/Helpers/resurf"
+      "default": "/Applications/Resurf.app/Contents/Helpers/resurf",
+      "placeholder": "/Applications/Resurf.app/Contents/Helpers/resurf"
     },
     {
       "name": "vault",
