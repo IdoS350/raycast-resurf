@@ -2,7 +2,7 @@ import { Icon, List } from '@raycast/api'
 import { useCachedPromise } from '@raycast/utils'
 import { typeIcon, typeLabel } from '../lib/capture-types'
 import { getNoteBody } from '../lib/captures'
-import { escapeMarkdown, unembedImages } from '../lib/markdown'
+import { escapeMarkdown, stripLeadingTitle, unembedImages } from '../lib/markdown'
 import { Capture } from '../lib/types'
 
 interface CaptureDetailProps {
@@ -18,7 +18,9 @@ export function CaptureDetail({ capture, isVisible }: CaptureDetailProps) {
     { execute: isVisible && capture.type === 'note' },
   )
   const title = escapeMarkdown(capture.title.replace(/\s+/g, ' '))
-  const body = note ? unembedImages(note) : escapeMarkdown(capture.snippet ?? '')
+  const body = note
+    ? unembedImages(stripLeadingTitle(note, capture.title))
+    : escapeMarkdown(capture.snippet ?? '')
   const markdown = [`## ${title}`, body].filter(Boolean).join('\n\n')
 
   return (
